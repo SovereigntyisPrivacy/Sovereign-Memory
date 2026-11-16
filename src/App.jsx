@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { useState } from 'react';
-import { CheckSquare, Hash, Brain, Clock, Lock, Phone, Layers } from 'lucide-react';
+import { CheckSquare, Hash, Brain, Clock, Lock, Phone, Layers, Edit3 } from 'lucide-react';
 import DailyTasks from './DailyTasks';
 import NumerologyWorkbench from './NumerologyWorkbench';
 import MedicationManager from './MedicationManager';
@@ -10,6 +10,7 @@ import FamilyDirectory from './FamilyDirectory';
 import TarotReader from './TarotReader';
 import RuneWorkbench from './RuneWorkbench';
 import BrainGames from './BrainGames';
+import Notepad from './Notepad';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
@@ -69,6 +70,10 @@ export default function App() {
           <button onClick={() => setActiveTab('family')} style={{ backgroundColor: '#222', border: '1px solid #444', borderRadius: '16px', padding: '24px', color: '#FFF', fontSize: '24px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '16px' }}>
             <Phone size={32} color="var(--accent)" /> Call Family
           </button>
+
+        <button onClick={() => setActiveTab('notepad')} style={{ backgroundColor: '#222', border: '1px solid #444', borderRadius: '16px', padding: '24px', color: '#FFF', fontSize: '24px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <Edit3 size={32} color="var(--accent)" /> Notepad
+        </button>
         <button onClick={() => setActiveTab('runes')} style={{ backgroundColor: '#222', border: '1px solid #444', borderRadius: '16px', padding: '24px', color: '#FFF', fontSize: '24px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div style={{ fontSize: '32px', color: 'var(--accent)', width: '32px', textAlign: 'center' }}>ᚱ</div> Elder Runes
         </button>
@@ -82,6 +87,7 @@ export default function App() {
       {activeTab === 'meds' && <MedicationManager goHome={() => setActiveTab('home')} />}
       {activeTab === 'journal' && <SecureJournal goHome={() => setActiveTab('home')} />}
       {activeTab === 'family' && <FamilyDirectory goHome={() => setActiveTab('home')} />}
+      {activeTab === 'notepad' && <Notepad goHome={() => setActiveTab('home')} />}
       {activeTab === 'runes' && <RuneWorkbench goHome={() => setActiveTab('home')} />}
     </div>
   );
