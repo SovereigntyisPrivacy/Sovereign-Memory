@@ -23,405 +23,16 @@ import {
 } from 'lucide-react';
 import { App as CapApp } from '@capacitor/app';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
-
-const NUMBERS = {
-  1: {
-    short: 'New beginnings, independence, and taking action.',
-    meaning: 'The Leader: Fiercely independent, creative, and meant to pioneer new paths.',
-    planet: 'Sun',
-    sign: 'Leo'
-  },
-  2: {
-    short: 'Balance, partnership, intuition, and diplomacy.',
-    meaning: 'The Peacemaker: Highly intuitive, diplomatic, and deeply values harmony.',
-    planet: 'Moon',
-    sign: 'Cancer'
-  },
-  3: {
-    short: 'Creativity, self-expression, joy, and communication.',
-    meaning: 'The Communicator: Expressive, artistic, and brings joy and optimism to those around you.',
-    planet: 'Jupiter',
-    sign: 'Sagittarius'
-  },
-  4: {
-    short: 'Structure, stability, hard work, and foundations.',
-    meaning: 'The Builder: Practical, grounded, and the reliable foundation others depend on.',
-    planet: 'Uranus',
-    sign: 'Aquarius'
-  },
-  5: {
-    short: 'Change, freedom, adventure, and adaptability.',
-    meaning: 'The Free Spirit: Craves adventure, freedom, and is highly adaptable to change.',
-    planet: 'Mercury',
-    sign: 'Gemini & Virgo'
-  },
-  6: {
-    short: 'Nurturing, family, responsibility, and healing.',
-    meaning: 'The Nurturer: A natural caregiver, deeply protective, and values family and home.',
-    planet: 'Venus',
-    sign: 'Taurus & Libra'
-  },
-  7: {
-    short: 'Spirituality, introspection, analysis, and inner wisdom.',
-    meaning: 'The Seeker: Analytical, spiritual, and constantly searching for truth and inner wisdom.',
-    planet: 'Neptune',
-    sign: 'Pisces'
-  },
-  8: {
-    short: 'Abundance, power, material success, and karma.',
-    meaning: 'The Powerhouse: Driven, ambitious, and meant to master the material and financial world.',
-    planet: 'Saturn',
-    sign: 'Capricorn'
-  },
-  9: {
-    short: 'Completion, humanitarianism, release, and endings.',
-    meaning: 'The Humanitarian: Compassionate, deeply empathetic, and meant to serve the greater good.',
-    planet: 'Mars',
-    sign: 'Aries & Scorpio'
-  },
-  11: {
-    short: 'Spiritual illumination, intense intuition, and visionary ideas.',
-    meaning: 'The Illuminator (Master): Highly intuitive, a spiritual messenger, and carries immense inner strength.',
-    planet: 'Uranus / Neptune',
-    sign: 'Aquarius / Pisces'
-  },
-  22: {
-    short: 'Master building, large-scale projects, and manifesting dreams.',
-    meaning: 'The Master Builder (Master): You have the unique ability to turn grand dreams into tangible realities.',
-    planet: 'Pluto',
-    sign: 'Scorpio'
-  },
-  33: {
-    short: 'Master teaching, profound healing, and universal love.',
-    meaning: 'The Master Teacher (Master): An avatar of pure compassion, meant to uplift and heal humanity.',
-    planet: 'Venus',
-    sign: 'Libra'
-  }
-};
-
-const ANGEL_MEANINGS = {
-  '000': 'Fresh slate, infinite potential, and divine protection.',
-  '111': 'Rapid manifestation, alignment, and new doors opening.',
-  '222': 'Trust the timing, inner peace, and steady harmony.',
-  '333': 'Creative support, encouragement, and spiritual guidance.',
-  '444': 'Protection, stability, and confirmation you are on track.',
-  '555': 'Major positive shifts, freedom, and breakthroughs ahead.',
-  '666': 'Pause, rebalance your focus, and nurture home and heart.',
-  '777': 'Deep luck, spiritual alignment, and inner wisdom paying off.',
-  '888': 'Abundance, reward for past effort, and financial flow.',
-  '999': 'A major chapter closing to clear room for something better.',
-  '44': 'Angel 44: Strong foundations, resilience, and steady support.',
-  '55': 'Angel 55: Shedding old habits and welcoming positive change.',
-  '66': 'Angel 66: Unconditional love, family focus, and calm trust.',
-  '77': 'Angel 77: Intuition confirmed—keep trusting your inner voice.',
-  '88': 'Angel 88: Momentum, abundance, and karmic balance.',
-  '99': 'Angel 99: Compassionate service and letting go with grace.',
-  '1111': 'Gateway alignment—set clear intentions and watch for signs.',
-  '2222': 'Deep partnership, balance, and quiet reassurance.'
-};
-
-const MASTER_SET = new Set([11, 22, 33]);
-
-const LETTER_MAP = {
-  a: 1, j: 1, s: 1,
-  b: 2, k: 2, t: 2,
-  c: 3, l: 3, u: 3,
-  d: 4, m: 4, v: 4,
-  e: 5, n: 5, w: 5,
-  f: 6, o: 6, x: 6,
-  g: 7, p: 7, y: 7,
-  h: 8, q: 8, z: 8,
-  i: 9, r: 9
-};
-
-const getTodayStr = () => {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-};
-
-const formatDisplayDate = (dateStr) => {
-  if (!dateStr || !dateStr.includes('-')) return dateStr || '';
-  const [y, m, d] = dateStr.split('-');
-  return `${m}/${d}/${y}`;
-};
-
-const safeLoadJSON = (key, fallback) => {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    return parsed ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-const getNumVal = (entry) => {
-  if (entry && typeof entry === 'object' && 'value' in entry) return entry.value;
-  return entry;
-};
-
-const isRepeatingAngel = (n) => {
-  const str = String(n);
-  if (str.length < 2) return false;
-  if (MASTER_SET.has(Number(str))) return false;
-  return /^(\d)\1+$/.test(str);
-};
-
-const reduceWithTrace = (num) => {
-  const start = Number(num);
-  if (!start || Number.isNaN(start)) {
-    return { value: 0, steps: ['0'], angel: null, isMaster: false };
-  }
-
-  let current = start;
-  const steps = [];
-  let angel = null;
-
-  if (isRepeatingAngel(current)) {
-    angel = String(current);
-  }
-
-  if (MASTER_SET.has(current)) {
-    return {
-      value: current,
-      steps: [`${current} (Master)`],
-      angel: null,
-      isMaster: true
-    };
-  }
-
-  if (current <= 9) {
-    return { value: current, steps: [String(current)], angel: null, isMaster: false };
-  }
-
-  while (current > 9 && !MASTER_SET.has(current)) {
-    if (isRepeatingAngel(current) && !angel) {
-      angel = String(current);
-    }
-    const digits = String(current).split('').map(Number);
-    const next = digits.reduce((a, b) => a + b, 0);
-    steps.push(`${digits.join('+')} = ${next}`);
-    current = next;
-  }
-
-  if (MASTER_SET.has(current)) {
-    steps[steps.length - 1] += ' (Master)';
-  }
-
-  return {
-    value: current,
-    steps,
-    angel,
-    isMaster: MASTER_SET.has(current)
-  };
-};
-
-const combineAndReduce = (parts, labelParts) => {
-  const raw = parts.reduce((a, b) => a + b, 0);
-  const reduced = reduceWithTrace(raw);
-  const expr = labelParts ? labelParts.join(' + ') : parts.join(' + ');
-  const trace =
-    reduced.steps.length === 1 && reduced.value === raw && !reduced.isMaster
-      ? `${expr} = ${raw}`
-      : `${expr} = ${raw} → ${reduced.steps.join(' → ')}`;
-
-  return {
-    value: reduced.value,
-    raw,
-    angel: reduced.angel,
-    isMaster: reduced.isMaster,
-    trace
-  };
-};
-
-const detectAlignments = (uY, uM, uD, pY, pM, pD, targetDateStr) => {
-  const alignments = [];
-  const seen = new Set();
-
-  const add = (code, source) => {
-    if (seen.has(`${code}-${source}`)) return;
-    seen.add(`${code}-${source}`);
-    alignments.push({
-      code,
-      source,
-      meaning: ANGEL_MEANINGS[code] || `Repeating ${code} energy—pay close attention to this theme.`
-    });
-  };
-
-  if (uY === uM && uM === uD && uY <= 9) {
-    add(`${uY}${uM}${uD}`, 'Universal Year / Month / Day');
-  }
-  if (pY === pM && pM === pD && pY <= 9) {
-    add(`${pY}${pM}${pD}`, 'Personal Year / Month / Day');
-  }
-
-  if (targetDateStr && targetDateStr.includes('-')) {
-    const [, tm, td] = targetDateStr.split('-').map(Number);
-    if (tm === 11 && td === 11) add('1111', 'Date Portal (11/11)');
-    else if (tm === td && tm >= 1 && tm <= 9) {
-      const pair = `${tm}${td}`;
-      if (ANGEL_MEANINGS[pair]) add(pair, `Mirror Date (${tm}/${td})`);
-    }
-  }
-
-  return alignments;
-};
-
-const calculateAll = (bdayStr, fullNameStr = '', targetDateStr = getTodayStr()) => {
-  if (!bdayStr || !bdayStr.includes('-')) return null;
-  const [by, bm, bd] = bdayStr.split('-').map(Number);
-  if (!by || !bm || !bd) return null;
-
-  const activeDate = targetDateStr && targetDateStr.includes('-') ? targetDateStr : getTodayStr();
-  const [ty, tm, td] = activeDate.split('-').map(Number);
-
-  const bmR = reduceWithTrace(bm);
-  const bdR = reduceWithTrace(bd);
-  const byR = reduceWithTrace(by);
-
-  const lifePath = combineAndReduce(
-    [bmR.value, bdR.value, byR.value],
-    [
-      `Month ${bm}${bm !== bmR.value ? `→${bmR.value}` : ''}`,
-      `Day ${bd}${bd !== bdR.value ? `→${bdR.value}` : ''}`,
-      `Year ${by}→${byR.value}`
-    ]
-  );
-
-  const birthDayNum = {
-    value: bdR.value,
-    raw: bd,
-    angel: bdR.angel,
-    isMaster: bdR.isMaster,
-    trace: bd === bdR.value ? `Born on day ${bd}${bdR.isMaster ? ' (Master)' : ''}` : `Day ${bd} → ${bdR.steps.join(' → ')}`
-  };
-
-  const attitudeNum = combineAndReduce(
-    [bmR.value, bdR.value],
-    [
-      `Month ${bm}${bm !== bmR.value ? `→${bmR.value}` : ''}`,
-      `Day ${bd}${bd !== bdR.value ? `→${bdR.value}` : ''}`
-    ]
-  );
-
-  const tyR = reduceWithTrace(ty);
-  const tmR = reduceWithTrace(tm);
-  const tdR = reduceWithTrace(td);
-
-  const universalYear = {
-    value: tyR.value,
-    raw: ty,
-    angel: tyR.angel,
-    isMaster: tyR.isMaster,
-    trace: `${ty} → ${tyR.steps.join(' → ')}`
-  };
-
-  const universalMonth = combineAndReduce(
-    [universalYear.value, tmR.value],
-    [`Univ Year ${universalYear.value}`, `Month ${tm}${tm !== tmR.value ? `→${tmR.value}` : ''}`]
-  );
-
-  const universalDay = combineAndReduce(
-    [universalMonth.value, tdR.value],
-    [`Univ Month ${universalMonth.value}`, `Day ${td}${td !== tdR.value ? `→${tdR.value}` : ''}`]
-  );
-
-  const personalYear = combineAndReduce(
-    [bmR.value, bdR.value, universalYear.value],
-    [
-      `Birth Month ${bm}${bm !== bmR.value ? `→${bmR.value}` : ''}`,
-      `Birth Day ${bd}${bd !== bdR.value ? `→${bdR.value}` : ''}`,
-      `Year ${ty}→${universalYear.value}`
-    ]
-  );
-
-  const personalMonth = combineAndReduce(
-    [personalYear.value, tmR.value],
-    [`Pers Year ${personalYear.value}`, `Month ${tm}${tm !== tmR.value ? `→${tmR.value}` : ''}`]
-  );
-
-  const personalDay = combineAndReduce(
-    [personalMonth.value, tdR.value],
-    [`Pers Month ${personalMonth.value}`, `Day ${td}${td !== tdR.value ? `→${tdR.value}` : ''}`]
-  );
-
-  let destinyNum = null;
-  let soulUrgeNum = null;
-  let personalityNum = null;
-
-  if (fullNameStr && fullNameStr.trim()) {
-    const cleanName = fullNameStr.toLowerCase().replace(/[^a-z]/g, '');
-    if (cleanName.length > 0) {
-      let vowelSum = 0;
-      let consonantSum = 0;
-      let totalSum = 0;
-
-      for (const ch of cleanName) {
-        const val = LETTER_MAP[ch] || 0;
-        totalSum += val;
-        if ('aeiou'.includes(ch)) vowelSum += val;
-        else consonantSum += val;
-      }
-
-      const dR = reduceWithTrace(totalSum);
-      const sR = reduceWithTrace(vowelSum);
-      const pR = reduceWithTrace(consonantSum);
-
-      destinyNum = {
-        value: dR.value,
-        raw: totalSum,
-        angel: dR.angel,
-        isMaster: dR.isMaster,
-        trace: `All letters = ${totalSum} → ${dR.steps.join(' → ')}`
-      };
-      soulUrgeNum = {
-        value: sR.value,
-        raw: vowelSum,
-        angel: sR.angel,
-        isMaster: sR.isMaster,
-        trace: `Vowels = ${vowelSum} → ${sR.steps.join(' → ')}`
-      };
-      personalityNum = {
-        value: pR.value,
-        raw: consonantSum,
-        angel: pR.angel,
-        isMaster: pR.isMaster,
-        trace: `Consonants = ${consonantSum} → ${pR.steps.join(' → ')}`
-      };
-    }
-  }
-
-  const alignments = detectAlignments(
-    universalYear.value,
-    universalMonth.value,
-    universalDay.value,
-    personalYear.value,
-    personalMonth.value,
-    personalDay.value,
-    activeDate
-  );
-
-  return {
-    targetDate: activeDate,
-    lifePath,
-    birthDayNum,
-    attitudeNum,
-    universalYear,
-    universalMonth,
-    universalDay,
-    personalYear,
-    personalMonth,
-    personalDay,
-    destinyNum,
-    soulUrgeNum,
-    personalityNum,
-    alignments
-  };
-};
+import {
+  NUMBERS,
+  ANGEL_MEANINGS,
+  getTodayStr,
+  formatDisplayDate,
+  safeLoadJSON,
+  getNumVal,
+  calculateAll
+} from './numerologyEngine';
+import NumerologyExportModal from './NumerologyExportModal';
 
 export default function NumerologyWorkbench({ goHome }) {
   const [view, setView] = useState('mine');
@@ -452,6 +63,7 @@ export default function NumerologyWorkbench({ goHome }) {
   const [isListening, setIsListening] = useState(false);
   const [history, setHistory] = useState([]);
   const [expandedHistoryId, setExpandedHistoryId] = useState(null);
+  const [exportTarget, setExportTarget] = useState(null);
 
   useEffect(() => {
     const savedBday = localStorage.getItem('sovereign_my_bday');
@@ -466,7 +78,11 @@ export default function NumerologyWorkbench({ goHome }) {
     let listenerHandle = null;
 
     CapApp.addListener('backButton', () => {
-      if (typeof goHome === 'function') goHome();
+      if (exportTarget) {
+        setExportTarget(null);
+      } else if (typeof goHome === 'function') {
+        goHome();
+      }
     }).then((handle) => {
       if (mounted) listenerHandle = handle;
       else handle.remove();
@@ -476,7 +92,7 @@ export default function NumerologyWorkbench({ goHome }) {
       mounted = false;
       if (listenerHandle) listenerHandle.remove();
     };
-  }, [goHome]);
+  }, [goHome, exportTarget]);
 
   const resetPracticeState = () => {
     setGuesses({});
@@ -609,6 +225,7 @@ export default function NumerologyWorkbench({ goHome }) {
     const nums = isMine ? myNumbers : otherNumbers;
     const name = isMine ? 'My Path' : activeProfile?.name || 'Saved Person';
     const date = isMine ? myBday : activeProfile?.bday || '';
+    const fullName = isMine ? myFullName : activeProfile?.fullName || '';
     if (!nums) return;
 
     const newEntry = {
@@ -616,6 +233,7 @@ export default function NumerologyWorkbench({ goHome }) {
       type,
       name,
       birthdate: date,
+      fullName,
       targetDate: nums.targetDate,
       numbers: nums,
       notes: notes.trim(),
@@ -634,69 +252,6 @@ export default function NumerologyWorkbench({ goHome }) {
     const updated = history.filter((h) => h.id !== id);
     setHistory(updated);
     localStorage.setItem('sovereign_num_history', JSON.stringify(updated));
-  };
-
-  const exportReading = (name, bday, nums, userNotes, readingDate) => {
-    const lpVal = getNumVal(nums.lifePath);
-    const bdVal = getNumVal(nums.birthDayNum);
-    const attVal = getNumVal(nums.attitudeNum);
-    const destVal = getNumVal(nums.destinyNum);
-    const soulVal = getNumVal(nums.soulUrgeNum);
-    const persVal = getNumVal(nums.personalityNum);
-    const uY = getNumVal(nums.universalYear);
-    const uM = getNumVal(nums.universalMonth);
-    const uD = getNumVal(nums.universalDay);
-    const pY = getNumVal(nums.personalYear);
-    const pM = getNumVal(nums.personalMonth);
-    const pD = getNumVal(nums.personalDay);
-
-    const lpInfo = NUMBERS[lpVal] || { meaning: 'A unique path.', planet: '?', sign: '?' };
-    const lineFor = (label, item, val) => {
-      const short = NUMBERS[val]?.short || '';
-      const angelNote = item?.angel ? ` [Angel ${item.angel}]` : '';
-      const traceNote = item?.trace ? `\n  Math: ${item.trace}` : '';
-      return `${label}: ${val}${angelNote}\n${short}${traceNote}\n\n`;
-    };
-
-    let body = `Numerology Chart: ${name}\nBirthdate: ${formatDisplayDate(bday)}\n`;
-    if (readingDate || nums.targetDate) {
-      body += `Reading Date: ${formatDisplayDate(readingDate || nums.targetDate)}\n`;
-    }
-    body += `\n--- CORE PROFILE ---\n`;
-    body += `Life Path: ${lpVal}${nums.lifePath?.angel ? ` [Angel ${nums.lifePath.angel}]` : ''} (${lpInfo.planet} / ${lpInfo.sign})\n${lpInfo.meaning}\n`;
-    if (nums.lifePath?.trace) body += `  Math: ${nums.lifePath.trace}\n`;
-    body += `\n`;
-    body += lineFor('Birth Day', nums.birthDayNum, bdVal);
-    body += lineFor('Attitude', nums.attitudeNum, attVal);
-
-    if (destVal) {
-      body += `--- NAME NUMBERS ---\n`;
-      body += lineFor('Destiny', nums.destinyNum, destVal);
-      body += lineFor('Soul Urge', nums.soulUrgeNum, soulVal);
-      body += lineFor('Personality', nums.personalityNum, persVal);
-    }
-
-    body += `--- DATE CYCLES ---\n`;
-    body += lineFor('Universal Year', nums.universalYear, uY);
-    body += lineFor('Universal Month', nums.universalMonth, uM);
-    body += lineFor('Universal Day', nums.universalDay, uD);
-    body += lineFor('Personal Year', nums.personalYear, pY);
-    body += lineFor('Personal Month', nums.personalMonth, pM);
-    body += lineFor('Personal Day', nums.personalDay, pD);
-
-    if (nums.alignments && nums.alignments.length > 0) {
-      body += `--- ANGEL ALIGNMENTS ---\n`;
-      nums.alignments.forEach((a) => {
-        body += `${a.code} (${a.source}): ${a.meaning}\n`;
-      });
-      body += `\n`;
-    }
-
-    if (userNotes) body += `--- NOTES ---\n${userNotes}\n`;
-
-    window.location.href = `mailto:?subject=${encodeURIComponent(
-      `Numerology Reading: ${name}`
-    )}&body=${encodeURIComponent(body)}`;
   };
 
   const checkGuess = (key, item) => {
@@ -913,9 +468,7 @@ export default function NumerologyWorkbench({ goHome }) {
       sign: 'Unknown'
     };
 
-    if (!visible) {
-      return renderPracticeBox(key, label, item, hintText);
-    }
+    if (!visible) return renderPracticeBox(key, label, item, hintText);
 
     return (
       <div
@@ -1013,7 +566,7 @@ export default function NumerologyWorkbench({ goHome }) {
     );
   };
 
-  const renderReadingCard = (nums, name, bday, onSave, headerAction) => {
+  const renderReadingCard = (nums, name, bday, fullName, onSave, headerAction) => {
     if (!nums) return null;
     const todayStr = getTodayStr();
     const isToday = targetDate === todayStr;
@@ -1196,7 +749,7 @@ export default function NumerologyWorkbench({ goHome }) {
             }}
           >
             <h3 style={{ color: '#FFF', fontSize: '20px', margin: 0 }}>
-              Cycles for {formatDisplayDate(nums.targetDate)}
+              Life Cycles ({formatDisplayDate(nums.targetDate)})
             </h3>
             <span style={{ color: '#999', fontSize: '13px' }}>Tap any number</span>
           </div>
@@ -1366,7 +919,16 @@ export default function NumerologyWorkbench({ goHome }) {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <button
-            onClick={() => exportReading(name, bday, nums, notes, nums.targetDate)}
+            onClick={() =>
+              setExportTarget({
+                name,
+                bday,
+                fullName,
+                notes,
+                defaultDate: nums.targetDate,
+                savedNums: nums
+              })
+            }
             style={{
               width: '100%',
               display: 'flex',
@@ -1382,7 +944,7 @@ export default function NumerologyWorkbench({ goHome }) {
               fontWeight: 'bold'
             }}
           >
-            <Share2 size={24} /> Export Full Reading
+            <Share2 size={24} /> Export & Share Options
           </button>
 
           <button
@@ -1420,6 +982,13 @@ export default function NumerologyWorkbench({ goHome }) {
         overflowY: 'auto'
       }}
     >
+      {exportTarget && (
+        <NumerologyExportModal
+          target={exportTarget}
+          onClose={() => setExportTarget(null)}
+        />
+      )}
+
       <button
         onClick={goHome}
         style={{
@@ -1602,6 +1171,7 @@ export default function NumerologyWorkbench({ goHome }) {
               myNumbers,
               'Your Numbers',
               myBday,
+              myFullName,
               () => saveReadingToHistory('mine'),
               <button
                 onClick={() => setIsEditingMine(true)}
@@ -1807,6 +1377,7 @@ export default function NumerologyWorkbench({ goHome }) {
                 otherNumbers,
                 activeProfile.name,
                 activeProfile.bday,
+                activeProfile.fullName,
                 () => saveReadingToHistory('other'),
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button
@@ -2057,13 +1628,14 @@ export default function NumerologyWorkbench({ goHome }) {
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <button
                       onClick={() =>
-                        exportReading(
-                          entry.name,
-                          entry.birthdate,
-                          entry.numbers,
-                          entry.notes,
-                          entry.targetDate
-                        )
+                        setExportTarget({
+                          name: entry.name,
+                          bday: entry.birthdate,
+                          fullName: entry.fullName || '',
+                          notes: entry.notes || '',
+                          defaultDate: entry.targetDate || getTodayStr(),
+                          savedNums: entry.numbers
+                        })
                       }
                       style={{
                         flex: 1,
