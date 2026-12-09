@@ -29,6 +29,30 @@ const CATEGORY_COLORS = {
   Inspirational: { bg: '#2B1618', border: '#FF6B6B', text: '#FCA5A5' }
 };
 
+const MENU_ITEMS = [
+  { id: 'tasks', label: 'Daily Tasks', Icon: CheckSquare },
+  { id: 'numerology', label: 'Numerology', Icon: Hash },
+  { id: 'tarot', label: 'Tarot Reader', Icon: Layers },
+  { id: 'brain', label: 'Brain Games', Icon: Brain },
+  { id: 'meds', label: 'Medications', Icon: Clock },
+  { id: 'journal', label: 'Private Journal', Icon: Lock },
+  { id: 'family', label: 'Call Family', Icon: Phone },
+  { id: 'notepad', label: 'Notepad', Icon: Edit3 }
+];
+
+const BTN_STYLE = {
+  backgroundColor: '#222',
+  border: '1px solid #444',
+  borderRadius: '16px',
+  padding: '24px',
+  color: '#FFF',
+  fontSize: '24px',
+  fontWeight: 'bold',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '16px'
+};
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [quote, setQuote] = useState(() => getNextQuote());
@@ -55,9 +79,7 @@ export default function App() {
     let stateHandle = null;
 
     CapApp.addListener('appStateChange', ({ isActive }) => {
-      if (isActive) {
-        setQuote(getNextQuote());
-      }
+      if (isActive) setQuote(getNextQuote());
     }).then((handle) => {
       if (mounted) stateHandle = handle;
       else handle.remove();
@@ -70,6 +92,7 @@ export default function App() {
   }, []);
 
   const badgeStyle = CATEGORY_COLORS[quote.category] || CATEGORY_COLORS.Uplifting;
+  const goHome = () => setActiveTab('home');
 
   return (
     <div
@@ -158,7 +181,7 @@ export default function App() {
                   textTransform: 'uppercase'
                 }}
               >
-                <Sparkles size="{14}"/> {quote.category}
+                <Sparkles size={14} /> {quote.category}
               </span>
 
               <div
@@ -188,170 +211,18 @@ export default function App() {
                   gap: '6px'
                 }}
               >
-                <RefreshCw size="{15}"/> Another Quote
+                <RefreshCw size={15} /> Another Quote
               </button>
             </div>
           </div>
 
-          <button
-            onClick={() => setActiveTab('tasks')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <CheckSquare color="var(--accent)" size="{32}"/> Daily Tasks
-          </button>
+          {MENU_ITEMS.map(({ id, label, Icon }) => (
+            <button key={id} onClick={() => setActiveTab(id)} style={BTN_STYLE}>
+              <Icon size={32} color="var(--accent)" /> {label}
+            </button>
+          ))}
 
-          <button
-            onClick={() => setActiveTab('numerology')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <Hash color="var(--accent)" size="{32}"/> Numerology
-          </button>
-
-          <button
-            onClick={() => setActiveTab('tarot')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <Layers color="var(--accent)" size="{32}"/> Tarot Reader
-          </button>
-
-          <button
-            onClick={() => setActiveTab('brain')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <Brain color="var(--accent)" size="{32}"/> Brain Games
-          </button>
-
-          <button
-            onClick={() => setActiveTab('meds')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <Clock color="var(--accent)" size="{32}"/> Medications
-          </button>
-
-          <button
-            onClick={() => setActiveTab('journal')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <Lock color="var(--accent)" size="{32}"/> Private Journal
-          </button>
-
-          <button
-            onClick={() => setActiveTab('family')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <Phone color="var(--accent)" size="{32}"/> Call Family
-          </button>
-
-          <button
-            onClick={() => setActiveTab('notepad')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <Edit3 color="var(--accent)" size="{32}"/> Notepad
-          </button>
-
-          <button
-            onClick={() => setActiveTab('runes')}
-            style={{
-              backgroundColor: '#222',
-              border: '1px solid #444',
-              borderRadius: '16px',
-              padding: '24px',
-              color: '#FFF',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
+          <button onClick={() => setActiveTab('runes')} style={BTN_STYLE}>
             <div
               style={{
                 fontSize: '32px',
@@ -367,15 +238,15 @@ export default function App() {
         </div>
       )}
 
-      {activeTab === 'tasks' && <DailyTasks goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'numerology' && <NumerologyWorkbench goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'tarot' && <TarotReader goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'brain' && <BrainGames goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'meds' && <MedicationManager goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'journal' && <SecureJournal goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'family' && <FamilyDirectory goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'notepad' && <Notepad goHome="{()"> setActiveTab('home')} />}
-      {activeTab === 'runes' && <RuneWorkbench goHome="{()"> setActiveTab('home')} />}
+      {activeTab === 'tasks' && <DailyTasks goHome={goHome} />}
+      {activeTab === 'numerology' && <NumerologyWorkbench goHome={goHome} />}
+      {activeTab === 'tarot' && <TarotReader goHome={goHome} />}
+      {activeTab === 'brain' && <BrainGames goHome={goHome} />}
+      {activeTab === 'meds' && <MedicationManager goHome={goHome} />}
+      {activeTab === 'journal' && <SecureJournal goHome={goHome} />}
+      {activeTab === 'family' && <FamilyDirectory goHome={goHome} />}
+      {activeTab === 'notepad' && <Notepad goHome={goHome} />}
+      {activeTab === 'runes' && <RuneWorkbench goHome={goHome} />}
     </div>
   );
 }
