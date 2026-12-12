@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import {
+  BookOpen,
   CheckSquare,
   Hash,
   Brain,
@@ -12,6 +13,7 @@ import {
   RefreshCw,
   Sparkles
 } from 'lucide-react';
+import SpellsGrimoire from './SpellsGrimoire';
 import DailyTasks from './DailyTasks';
 import NumerologyWorkbench from './NumerologyWorkbench';
 import MedicationManager from './MedicationManager';
@@ -30,6 +32,7 @@ const CATEGORY_COLORS = {
 };
 
 const MENU_ITEMS = [
+  { id: 'grimoire', label: 'Spells Grimoire', Icon: BookOpen, locked: true },
   { id: 'tasks', label: 'Daily Tasks', Icon: CheckSquare },
   { id: 'numerology', label: 'Numerology', Icon: Hash },
   { id: 'tarot', label: 'Tarot Reader', Icon: Layers },
@@ -216,9 +219,11 @@ export default function App() {
             </div>
           </div>
 
-          {MENU_ITEMS.map(({ id, label, Icon }) => (
+          {MENU_ITEMS.map(({ id, label, Icon, locked }) => (
             <button key={id} onClick={() => setActiveTab(id)} style={BTN_STYLE}>
-              <Icon size={32} color="var(--accent)" /> {label}
+              <Icon size={32} color="var(--accent)" />
+              <span>{label}</span>
+              {locked && <Lock size={20} color="#888" style={{ marginLeft: 'auto' }} />}
             </button>
           ))}
 
@@ -238,6 +243,7 @@ export default function App() {
         </div>
       )}
 
+      {activeTab === 'grimoire' && <SpellsGrimoire goHome={goHome} />}
       {activeTab === 'tasks' && <DailyTasks goHome={goHome} />}
       {activeTab === 'numerology' && <NumerologyWorkbench goHome={goHome} />}
       {activeTab === 'tarot' && <TarotReader goHome={goHome} />}
